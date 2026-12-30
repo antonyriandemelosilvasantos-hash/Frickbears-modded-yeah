@@ -1,0 +1,17 @@
+name: build menu
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          JAR=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
+          D8=$(ls $ANDROID_HOME/build-tools/*/d8 | sort -V | tail -1)
+          mkdir out
+          javac --release 8 -cp $JAR -d out Menu.java
+          $D8 --min-api 21 --lib $JAR --output . out/mod/menu/*.class
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-dex
+          path: classes.dex
